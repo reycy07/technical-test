@@ -1,1 +1,20 @@
-# Pending: ETL configuration
+source:
+  driver: mysql+pymysql
+  host: mysql_source
+  port: 3306
+  database: source_db
+  username: app_user
+  password: app_password
+
+target:
+  driver: mysql+pymysql
+  host: mysql_target
+  port: 3306
+  database: target_db
+  username: app_user
+  password: app_password
+
+tables:
+  - clientes
+  - productos
+  - ventas
