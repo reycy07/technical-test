@@ -1,128 +1,150 @@
-# Technical Decisions
+# Decisiones técnicas
 
-This document records the most relevant implementation decisions, why they were made, and what purpose they serve in the final solution.
+Este documento registra las decisiones de implementación más relevantes, por qué se tomaron y qué propósito cumplen en la solución final.
 
-## Decision summary
+## Resumen de decisiones
 
-| Topic | Decision |
+| Tema | Decisión |
 |-------|----------|
-| Database engine | MySQL |
-| ETL approach | Python + pandas |
-| ETL load strategy | Full refresh |
-| API framework | FastAPI |
-| API data source | ETL target database |
-| Execution model | Docker Compose orchestration |
-| Documentation language | English |
+| Motor de base de datos | MySQL |
+| Enfoque del ETL | Python + pandas |
+| Estrategia de carga del ETL | Recarga completa |
+| Framework de API | FastAPI |
+| Fuente de datos de la API | Base de datos destino del ETL |
+| Formato del dashboard | Power BI Project (`.pbip`) |
+| Fuente de datos del dashboard | Base de datos destino del ETL |
+| Modelo de ejecución | Orquestación con Docker Compose |
+| Idioma de documentación | Español |
 
-## 1. MySQL as the database engine
+## 1. MySQL como motor de base de datos
 
-**Why**
-- simple setup for a technical test
-- strong compatibility with Python tooling
-- easy Docker integration
+**Por qué**
+- configuración simple para una prueba técnica
+- buena compatibilidad con herramientas de Python
+- integración sencilla con Docker
 
-**Purpose**
-- keep the relational layer easy to run, explain, and validate
+**Propósito**
+- mantener la capa relacional fácil de ejecutar, explicar y validar
 
-## 2. Product model includes `nombre`
+## 2. El modelo de productos incluye `nombre`
 
-**Why**
-- the original challenge repeats categories with different prices
-- using only `categoria` makes sales mapping ambiguous
+**Por qué**
+- el desafío original repite categorías con precios diferentes
+- usar solo `categoria` vuelve ambiguo el mapeo de ventas
 
-**Purpose**
-- identify each product clearly
-- preserve referential consistency in `ventas`
+**Propósito**
+- identificar cada producto con claridad
+- preservar la consistencia referencial en `ventas`
 
-## 3. Sales are stored with foreign keys
+## 3. Las ventas se almacenan con claves foráneas
 
-**Why**
-- avoids duplicating client and product text values in every transaction
-- keeps the model normalized enough for the challenge scope
+**Por qué**
+- evita duplicar valores de texto de cliente y producto en cada transacción
+- mantiene el modelo suficientemente normalizado para el alcance del desafío
 
-**Purpose**
-- improve integrity
-- support joins for SQL reporting, ETL, and API queries
+**Propósito**
+- mejorar la integridad
+- soportar joins para reportes SQL, ETL y consultas de la API
 
-## 4. Monetary values use `DECIMAL(10,2)`
+## 4. Los valores monetarios usan `DECIMAL(10,2)`
 
-**Why**
-- floating point types are not appropriate for money because of precision issues
+**Por qué**
+- los tipos de punto flotante no son adecuados para dinero por problemas de precisión
 
-**Purpose**
-- keep financial calculations predictable and defendable
+**Propósito**
+- mantener los cálculos financieros predecibles y defendibles
 
-## 5. SQL totals are calculated as amount, not only units
+## 5. Los totales SQL se calculan como importe, no solo como unidades
 
-**Why**
-- the challenge asks for total sales and top buyers
-- business interpretation is stronger when based on `cantidad * precio`
+**Por qué**
+- el desafío pide ventas totales y principales compradores
+- la interpretación de negocio es más sólida cuando se basa en `cantidad * precio`
 
-**Purpose**
-- provide meaningful analytical outputs for reports, API, and dashboarding
+**Propósito**
+- entregar salidas analíticas significativas para reportes, API y dashboard
 
-## 6. ETL copies the same three tables to a new database
+## 6. El ETL copia las mismas tres tablas a una nueva base de datos
 
-**Why**
-- this is the most direct interpretation of the requirement
-- avoids adding analytical structures that were not explicitly requested
+**Por qué**
+- es la interpretación más directa del requisito
+- evita agregar estructuras analíticas que no fueron solicitadas explícitamente
 
-**Purpose**
-- satisfy the ETL requirement with a simple and clear data flow
+**Propósito**
+- cumplir el requisito de ETL con un flujo de datos simple y claro
 
-## 7. ETL uses full refresh
+## 7. El ETL usa recarga completa
 
-**Why**
-- the dataset is small and controlled
-- incremental logic would add unnecessary complexity for this scope
+**Por qué**
+- el dataset es pequeño y controlado
+- la lógica incremental agregaría complejidad innecesaria para este alcance
 
-**Purpose**
-- make each run deterministic and easy to explain
+**Propósito**
+- hacer que cada ejecución sea determinística y fácil de explicar
 
-## 8. Target schema is created by the ETL flow
+## 8. El esquema destino se crea desde el flujo ETL
 
-**Why**
-- the ETL should not depend on pre-created tables
-- a self-preparing pipeline is easier for evaluators to execute
+**Por qué**
+- el ETL no debería depender de tablas creadas previamente
+- un pipeline que se prepara solo es más fácil de ejecutar para evaluadores
 
-**Purpose**
-- reduce setup friction
-- improve reproducibility
+**Propósito**
+- reducir fricción de configuración
+- mejorar la reproducibilidad
 
-## 9. API reads from the ETL target database
+## 9. La API lee desde la base de datos destino del ETL
 
-**Why**
-- separates data movement concerns from data consumption concerns
-- keeps the API decoupled from the original source database
+**Por qué**
+- separa las responsabilidades de movimiento de datos de las de consumo de datos
+- mantiene la API desacoplada de la base de datos fuente original
 
-**Purpose**
-- align the architecture with the ETL requirement
-- create a cleaner reporting boundary
+**Propósito**
+- alinear la arquitectura con el requisito de ETL
+- crear un límite de reporting más claro
 
-## 10. FastAPI with automatic OpenAPI documentation
+## 10. FastAPI con documentación OpenAPI automática
 
-**Why**
-- it is lightweight, fast to implement, and naturally REST-friendly
-- Swagger UI comes with minimal extra work
+**Por qué**
+- es liviano, rápido de implementar y naturalmente compatible con REST
+- Swagger UI requiere un esfuerzo adicional mínimo
 
-**Purpose**
-- expose the endpoint clearly
-- help evaluators test the API without extra tooling
+**Propósito**
+- exponer el endpoint con claridad
+- ayudar a evaluadores a probar la API sin herramientas adicionales
 
-## 11. Docker Compose orchestrates the full solution
+## 11. Docker Compose orquesta la solución completa
 
-**Why**
-- the challenge should run consistently on another machine
-- manual environment setup increases evaluation friction
+**Por qué**
+- el desafío debería ejecutarse de forma consistente en otra máquina
+- la configuración manual del entorno aumenta la fricción de evaluación
 
-**Purpose**
-- standardize execution
-- reduce environment-related errors
+**Propósito**
+- estandarizar la ejecución
+- reducir errores relacionados con el entorno
 
-## 12. Intermediate Git commits are part of the deliverable quality
+## 12. Los commits intermedios de Git forman parte de la calidad del entregable
 
-**Why**
-- the history should show natural progress instead of a single final dump
+**Por qué**
+- el historial debería mostrar progreso natural en lugar de un único volcado final
 
-**Purpose**
-- make the evolution of the solution easier to review and defend
+**Propósito**
+- facilitar la revisión y defensa de la evolución de la solución
+
+## 13. El dashboard de Power BI se almacena como artefacto fuente del proyecto
+
+**Por qué**
+- un `.pbip` mantiene las definiciones de reporte y modelo semántico revisables como texto
+- el dashboard puede versionarse junto con el resto de la prueba técnica
+
+**Propósito**
+- documentar y entregar el análisis visual requerido sin depender solo de una exportación binaria
+- hacer que la validación del dashboard sea trazable a definiciones específicas de visuales y modelo
+
+## 14. El dashboard lee desde la base de datos destino del ETL
+
+**Por qué**
+- el destino del ETL es el límite de reporting que ya usa la API
+- usar el mismo destino evita acoplar el dashboard a la base de datos fuente original
+
+**Propósito**
+- mantener alineada la analítica de la API y del dashboard
+- validar el flujo de datos final de extremo a extremo: SQL fuente, ETL, base de datos destino, API y dashboard

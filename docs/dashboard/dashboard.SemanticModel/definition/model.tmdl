@@ -1,0 +1,23 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["target_db clientes","target_db productos","target_db ventas"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table 'target_db clientes'
+ref table DateTableTemplate_092c88d2-7591-4f23-b92d-04eda44764e3
+ref table LocalDateTable_84ed0a92-bf04-4851-b671-7a172f20b484
+ref table 'target_db productos'
+ref table 'target_db ventas'
+ref table LocalDateTable_2685a11e-7dab-49bb-a2d5-b4e34783f75a
+
+ref cultureInfo es-ES
+

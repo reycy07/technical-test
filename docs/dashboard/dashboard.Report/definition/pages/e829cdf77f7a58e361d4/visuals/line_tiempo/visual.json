@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.2.0/schema.json",
+  "name": "line_tiempo",
+  "position": {
+    "x": 635,
+    "y": 135,
+    "width": 625,
+    "height": 280,
+    "z": 5
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Axis": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db ventas" }
+                  },
+                  "Property": "fecha_venta"
+                }
+              },
+              "queryRef": "target_db ventas.fecha_venta"
+            }
+          ]
+        },
+        "Legend": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db productos" }
+                  },
+                  "Property": "categoria"
+                }
+              },
+              "queryRef": "target_db productos.categoria"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db ventas" }
+                  },
+                  "Property": "Ingresos Totales"
+                }
+              },
+              "queryRef": "target_db ventas.Ingresos Totales"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

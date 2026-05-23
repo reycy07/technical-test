@@ -1,0 +1,96 @@
+table 'target_db ventas'
+	lineageTag: 1cfcc098-3cb3-4380-9453-f394fc241a35
+
+	/// Número total de transacciones de venta
+	measure 'Total Ventas' = COUNTROWS('target_db ventas')
+		formatString: #,0
+		lineageTag: 4605a281-84ea-4400-982b-8472fddd4e8c
+
+	/// Total de unidades vendidas
+	measure 'Unidades Vendidas' = SUM('target_db ventas'[cantidad])
+		formatString: #,0
+		lineageTag: 48f594cf-fd66-49a9-812b-917968fa77c3
+
+	/// Ingresos totales
+	measure 'Ingresos Totales' = SUMX('target_db ventas', 'target_db ventas'[cantidad] * RELATED('target_db productos'[precio]))
+		formatString: $ #,##0.00
+		lineageTag: 667791f8-7602-4273-a191-c5f1fbfe6c11
+
+	/// Ingreso promedio por venta
+	measure 'Ticket Promedio' = DIVIDE([Ingresos Totales], [Total Ventas], 0)
+		formatString: $ #,##0.00
+		lineageTag: c31e95e8-3003-4408-9d7c-fd0d3a20b308
+
+	/// Promedio de unidades por transacción
+	measure 'Promedio Unidades por Venta' = DIVIDE([Unidades Vendidas], [Total Ventas], 0)
+		formatString: #,0.0
+		lineageTag: 15304f26-55e9-48c6-896d-b7b9489fdb22
+
+	/// Total de ingresos del cliente que más compra
+	measure 'Ingresos Top Cliente' = MAXX(TOPN(1, ADDCOLUMNS(ALL('target_db clientes'[nombre]), "@I", CALCULATE([Ingresos Totales])), [@I], DESC), [@I])
+		formatString: $ #,##0.00
+		lineageTag: c4d5e6f7-a8b9-4c0d-e1f2-a3b4c5d6e7f8
+
+	column id_venta
+		dataType: int64
+		formatString: 0
+		lineageTag: fc109b35-355c-4878-a420-139e986d76ce
+		summarizeBy: sum
+		sourceColumn: id_venta
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a6f5dd2-42a7-4139-a7fe-a023d13def00
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_producto
+		dataType: int64
+		formatString: 0
+		lineageTag: 18e51f9d-f8cf-462a-bbb5-71150c40f2cf
+		summarizeBy: none
+		sourceColumn: id_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_venta
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 98d81382-a2da-4931-abf6-b7fad2e35cfc
+		summarizeBy: none
+		sourceColumn: fecha_venta
+
+		variation Variación
+			isDefault
+			relationship: d50b94ed-003c-4812-b887-7cb9714847c4
+			defaultHierarchy: LocalDateTable_2685a11e-7dab-49bb-a2d5-b4e34783f75a.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cantidad
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c8c492e-00c4-40cd-86f8-bed7888155ee
+		summarizeBy: sum
+		sourceColumn: cantidad
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'target_db ventas' = m
+		mode: import
+		source =
+				let
+				    Origen = MySQL.Database("localhost:3308", "target_db", [ReturnSingleDatabase=true]),
+				    target_db_ventas = Origen{[Schema="target_db",Item="ventas"]}[Data]
+				in
+				    target_db_ventas
+
+	annotation PBI_ResultType = Table
+

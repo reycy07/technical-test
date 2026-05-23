@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.2.0/schema.json",
+  "name": "bar_ciudad",
+  "position": {
+    "x": 20,
+    "y": 430,
+    "width": 1240,
+    "height": 270,
+    "z": 6
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db clientes" }
+                  },
+                  "Property": "nombre"
+                }
+              },
+              "queryRef": "target_db clientes.nombre"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db ventas" }
+                  },
+                  "Property": "Ingresos Totales"
+                }
+              },
+              "queryRef": "target_db ventas.Ingresos Totales"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

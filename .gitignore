@@ -1,2 +1,8 @@
 *:Zone.Identifier
 .env
+
+# Power BI local/cache artifacts. Keep the .pbip, .Report, and .SemanticModel
+# source definitions tracked so the dashboard remains reviewable.
+**/.pbi/localSettings.json
+**/.pbi/editorSettings.json
+**/.pbi/cache.abf

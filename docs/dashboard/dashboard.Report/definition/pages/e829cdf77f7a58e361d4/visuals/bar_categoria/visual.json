@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.2.0/schema.json",
+  "name": "bar_categoria",
+  "position": {
+    "x": 20,
+    "y": 135,
+    "width": 600,
+    "height": 280,
+    "z": 4
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db productos" }
+                  },
+                  "Property": "categoria"
+                }
+              },
+              "queryRef": "target_db productos.categoria"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db ventas" }
+                  },
+                  "Property": "Ingresos Totales"
+                }
+              },
+              "queryRef": "target_db ventas.Ingresos Totales"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

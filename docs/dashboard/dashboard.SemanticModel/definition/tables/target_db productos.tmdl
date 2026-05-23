@@ -1,0 +1,49 @@
+table 'target_db productos'
+	lineageTag: ffde5dd1-ec8d-4f82-b966-8e60014a2bb4
+
+	column id_producto
+		dataType: int64
+		formatString: 0
+		lineageTag: 758b8b4a-f9ca-4ff6-83b6-404e09696ab0
+		summarizeBy: none
+		sourceColumn: id_producto
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: 6ad78547-fca5-492c-ae56-92c2d714ee49
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 4f85f985-cbc0-479c-a3b4-93b245848da8
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column precio
+		dataType: double
+		lineageTag: d6939e2b-909e-4b7e-9627-0cbad694f779
+		summarizeBy: none
+		sourceColumn: precio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'target_db productos' = m
+		mode: import
+		source =
+				let
+				    Origen = MySQL.Database("localhost:3308", "target_db", [ReturnSingleDatabase=true]),
+				    target_db_productos = Origen{[Schema="target_db",Item="productos"]}[Data]
+				in
+				    target_db_productos
+
+	annotation PBI_ResultType = Table
+

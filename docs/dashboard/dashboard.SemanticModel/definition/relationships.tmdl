@@ -1,0 +1,22 @@
+relationship cb936e0d-77e4-4ca0-9284-9a524f943ff0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'target_db clientes'.fecha_registro
+	toColumn: LocalDateTable_84ed0a92-bf04-4851-b671-7a172f20b484.Date
+
+relationship d50b94ed-003c-4812-b887-7cb9714847c4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'target_db ventas'.fecha_venta
+	toColumn: LocalDateTable_2685a11e-7dab-49bb-a2d5-b4e34783f75a.Date
+
+relationship 2f11d478-1a32-4346-91e0-f79be28bd3a0
+	fromColumn: 'target_db ventas'.id_cliente
+	toColumn: 'target_db clientes'.id_cliente
+
+	annotation PBI_IsFromSource = FS
+
+relationship 46988567-bbdc-4e64-b583-0181798647c5
+	fromColumn: 'target_db ventas'.id_producto
+	toColumn: 'target_db productos'.id_producto
+
+	annotation PBI_IsFromSource = FS
+

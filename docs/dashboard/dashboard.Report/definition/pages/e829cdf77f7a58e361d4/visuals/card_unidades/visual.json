@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.2.0/schema.json",
+  "name": "card_unidades",
+  "position": {
+    "x": 620,
+    "y": 20,
+    "width": 325,
+    "height": 100,
+    "z": 2
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": { "Entity": "target_db clientes" }
+                  },
+                  "Property": "Top Cliente Nombre"
+                }
+              },
+              "queryRef": "target_db clientes.Top Cliente Nombre"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

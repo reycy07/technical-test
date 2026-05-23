@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.2.0/schema.json",
+  "name": "bar_producto",
+  "isHidden": true,
+  "position": {
+    "x": 2000,
+    "y": 2000,
+    "width": 100,
+    "height": 100,
+    "z": 99
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": []
+        }
+      }
+    }
+  }
+}

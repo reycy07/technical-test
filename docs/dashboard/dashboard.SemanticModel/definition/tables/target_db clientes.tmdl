@@ -1,0 +1,64 @@
+table 'target_db clientes'
+	lineageTag: 2777c9ba-0ed5-47b1-85f7-abce7b73da8c
+
+	/// Número total de clientes registrados
+	measure 'Total Clientes' = COUNTROWS('target_db clientes')
+		formatString: #,0
+		lineageTag: ce043250-8c23-487e-a3f6-389c1a70c170
+
+	/// Nombre del cliente con mayor volumen de compras
+	measure 'Top Cliente Nombre' = MAXX(TOPN(1, ADDCOLUMNS(ALL('target_db clientes'[nombre]), "@I", CALCULATE([Ingresos Totales])), [@I], DESC), 'target_db clientes'[nombre])
+		lineageTag: f1a2b3c4-d5e6-4f78-9a0b-1c2d3e4f5a6b
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: f026db7d-8a14-448a-bbdb-2dfb769fd800
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: fe414033-da7a-4e08-9b9e-150e5f05d2c0
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ciudad
+		dataType: string
+		lineageTag: 425941d3-5438-4e6f-b2e1-ffadf135af44
+		summarizeBy: none
+		sourceColumn: ciudad
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_registro
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6d057e48-2fa1-4785-8bbb-5172f2773e00
+		summarizeBy: none
+		sourceColumn: fecha_registro
+
+		variation Variación
+			isDefault
+			relationship: cb936e0d-77e4-4ca0-9284-9a524f943ff0
+			defaultHierarchy: LocalDateTable_84ed0a92-bf04-4851-b671-7a172f20b484.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'target_db clientes' = m
+		mode: import
+		source =
+				let
+				    Origen = MySQL.Database("localhost:3308", "target_db", [ReturnSingleDatabase=true]),
+				    target_db_clientes = Origen{[Schema="target_db",Item="clientes"]}[Data]
+				in
+				    target_db_clientes
+
+	annotation PBI_ResultType = Table
+
