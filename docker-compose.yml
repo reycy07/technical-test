@@ -29,6 +29,8 @@ services:
       MYSQL_USER: ${DB_APP_USERNAME}
       MYSQL_PASSWORD: ${DB_APP_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3308:3306"
     volumes:
       - mysql_target_data:/var/lib/mysql
     healthcheck:
