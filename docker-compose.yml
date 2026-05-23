@@ -1,1 +1,77 @@
-services: {}
+services:
+  mysql_source:
+    image: mysql:8.0
+    container_name: technical_test_mysql_source
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${SOURCE_DB_NAME}
+      MYSQL_USER: ${DB_APP_USERNAME}
+      MYSQL_PASSWORD: ${DB_APP_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_source_data:/var/lib/mysql
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql_target:
+    image: mysql:8.0
+    container_name: technical_test_mysql_target
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${TARGET_DB_NAME}
+      MYSQL_USER: ${DB_APP_USERNAME}
+      MYSQL_PASSWORD: ${DB_APP_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_target_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  etl:
+    build:
+      context: .
+      dockerfile: etl/Dockerfile
+    container_name: technical_test_etl
+    depends_on:
+      mysql_source:
+        condition: service_healthy
+      mysql_target:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: technical_test_api
+    depends_on:
+      mysql_target:
+        condition: service_healthy
+      etl:
+        condition: service_completed_successfully
+    environment:
+      API_DB_DRIVER: ${API_DB_DRIVER}
+      API_DB_HOST: ${API_DB_HOST}
+      API_DB_PORT: ${API_DB_PORT}
+      API_DB_NAME: ${API_DB_NAME}
+      API_DB_USERNAME: ${API_DB_USERNAME}
+      API_DB_PASSWORD: ${API_DB_PASSWORD}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  mysql_source_data:
+  mysql_target_data:
