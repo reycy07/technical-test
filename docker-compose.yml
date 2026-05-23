@@ -2,14 +2,13 @@ services:
   mysql_source:
     image: mysql:8.0
     container_name: technical_test_mysql_source
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${SOURCE_DB_NAME}
       MYSQL_USER: ${DB_APP_USERNAME}
       MYSQL_PASSWORD: ${DB_APP_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-    ports:
-      - "3307:3306"
     volumes:
       - mysql_source_data:/var/lib/mysql
       - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
@@ -23,14 +22,13 @@ services:
   mysql_target:
     image: mysql:8.0
     container_name: technical_test_mysql_target
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${TARGET_DB_NAME}
       MYSQL_USER: ${DB_APP_USERNAME}
       MYSQL_PASSWORD: ${DB_APP_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-    ports:
-      - "3308:3306"
     volumes:
       - mysql_target_data:/var/lib/mysql
     healthcheck:

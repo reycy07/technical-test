@@ -6,7 +6,7 @@ from sqlalchemy import create_engine, text
 def build_connection_url(settings: dict) -> str:
     return (
         f"{settings['driver']}://{settings['username']}:{settings['password']}"
-        f"@{settings['host']}:{settings['port']}/{settings['database']}"
+        f"@{settings['host']}:{settings['port']}/{settings['database']}?charset=utf8mb4"
     )
 
 

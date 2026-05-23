@@ -11,7 +11,7 @@ def get_database_url() -> str:
     port = os.getenv("API_DB_PORT", "3306")
     database = os.getenv("API_DB_NAME", "target_db")
 
-    return f"{driver}://{username}:{password}@{host}:{port}/{database}"
+    return f"{driver}://{username}:{password}@{host}:{port}/{database}?charset=utf8mb4"
 
 
 engine = create_engine(get_database_url())

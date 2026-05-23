@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 INSERT INTO clientes (nombre, ciudad, fecha_registro) VALUES
 ('Juan Pérez', 'Bogotá', '2023-01-15'),
 ('María López', 'Medellín', '2023-02-20'),
