@@ -1,7 +1,7 @@
 import pandas as pd
 
 from config import load_config
-from database import create_db_engine, truncate_table
+from database import clear_tables, create_db_engine, ensure_tables_exist
 
 
 def extract_tables(source_engine, tables: list[str]) -> dict[str, pd.DataFrame]:
@@ -13,9 +13,10 @@ def extract_tables(source_engine, tables: list[str]) -> dict[str, pd.DataFrame]:
     return extracted_data
 
 
-def load_tables(target_engine, tables_data: dict[str, pd.DataFrame]) -> None:
+def load_tables(target_engine, tables: list[str], tables_data: dict[str, pd.DataFrame]) -> None:
+    clear_tables(target_engine, tables)
+
     for table_name, dataframe in tables_data.items():
-        truncate_table(target_engine, table_name)
         dataframe.to_sql(table_name, target_engine, if_exists="append", index=False)
 
 
@@ -24,9 +25,11 @@ def run_etl() -> None:
     source_engine = create_db_engine(config["source"])
     target_engine = create_db_engine(config["target"])
     tables = config["tables"]
+    schema_file = config["schema_file"]
 
+    ensure_tables_exist(target_engine, schema_file)
     extracted_data = extract_tables(source_engine, tables)
-    load_tables(target_engine, extracted_data)
+    load_tables(target_engine, tables, extracted_data)
 
 
 if __name__ == "__main__":

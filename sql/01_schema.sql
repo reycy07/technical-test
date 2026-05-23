@@ -1,11 +1,11 @@
-CREATE TABLE clientes (
+CREATE TABLE IF NOT EXISTS clientes (
     id_cliente INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     ciudad VARCHAR(100) NOT NULL,
     fecha_registro DATE NOT NULL
 );
 
-CREATE TABLE productos (
+CREATE TABLE IF NOT EXISTS productos (
     id_producto INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     categoria VARCHAR(100) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE productos (
     CHECK (precio >= 0)
 );
 
-CREATE TABLE ventas (
+CREATE TABLE IF NOT EXISTS ventas (
     id_venta INT AUTO_INCREMENT PRIMARY KEY,
     id_cliente INT NOT NULL,
     id_producto INT NOT NULL,

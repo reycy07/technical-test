@@ -1,3 +1,5 @@
+schema_file: ../sql/01_schema.sql
+
 source:
   driver: mysql+pymysql
   host: mysql_source
